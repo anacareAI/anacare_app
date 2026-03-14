@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - USE_LIVE_S3=false
+      - DATABASE_URL=sqlite:///anacare.db
+      - AUTH_ENABLED=false
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./backend:/app
+      - backend-data:/app/anacare.db
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev -- --host
+
+volumes:
+  backend-data:
